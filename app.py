@@ -24,8 +24,8 @@ from datetime import datetime, timedelta
 # Define the financial instruments we're monitoring
 # These are Yahoo Finance ticker symbols
 INSTRUMENTS = {
-    "NIFTY 50": "^NSEI",      # India's benchmark stock index
-    "USD/INR": "INR=X"        # US Dollar to Indian Rupee exchange rate
+    "NIFTY 50": "^NSEI",      # or "^NSEI.NS" if "^NSEI" fails
+    "USD/INR": "USDINR=X"        # US Dollar to Indian Rupee exchange rate
 }
 
 # Define alert thresholds (percentage change that triggers alerts)
