@@ -1,196 +1,279 @@
-# Market Monitoring Dashboard 📊
+# 📈 Market Monitoring Dashboard
 
-A real-time market monitoring system that tracks key financial instruments and alerts you to abnormal price movements. This is a **decision-support tool** for learning and monitoring, not an automated trading system.
+Real-time market monitoring dashboard for NIFTY 50 and USD/INR with technical analysis, intelligent alerts, and interactive visualizations.
 
-## 🎯 What Does This System Do?
+## 🌟 Features
 
-Imagine having a vigilant assistant watching the markets 24/7. This dashboard:
-- Continuously fetches live prices for NIFTY 50 (India's stock market index) and USD/INR (currency exchange rate)
-- Calculates how much prices have changed since yesterday
-- Triggers color-coded alerts when movements exceed safe thresholds
-- Displays everything in a clean, easy-to-read dashboard
+### Core Functionality
+- **Real-time Data Fetching** - Fetches live market data from Yahoo Finance with retry logic and exponential backoff
+- **SQLite Caching** - Automatic caching with fallback for API failures
+- **Technical Analysis** - Moving averages, RSI, volatility calculations, and trend detection
+- **Intelligent Alerts** - Multi-level alerts (Info/Warning/Critical) based on price changes, volatility, and technical indicators
+- **Interactive Charts** - Plotly-powered candlestick charts with volume, RSI, and volatility panels
 
-**Key Point:** This system only **monitors and alerts** - it never executes trades. You stay in full control.
+### Dashboard Features
+- Auto-refresh capability with configurable intervals
+- Expandable instrument sections with detailed analysis
+- Color-coded alerts with severity indicators
+- Multiple chart views (Comprehensive, Price & Volume, RSI, Volatility)
+- Responsive design with professional styling
 
-## 🏗️ System Architecture
-
-The system is built with three logical layers:
-
-### 1. Data Layer (Data Fetching)
-- **What:** Fetches real-time market data from Yahoo Finance
-- **How:** Uses `yfinance` library to get latest prices and historical data
-- **Why:** We need reliable, free market data without needing API keys
-
-### 2. Logic Layer (Rule-Based Agent)
-- **What:** Analyzes price changes and decides if alerts are needed
-- **How:** Simple threshold-based rules (no machine learning complexity)
-- **Rules:**
-  - NIFTY 50: Alert if price moves more than ±1% from previous close
-  - USD/INR: Alert if price moves more than ±0.5% from previous close
-- **Why:** These thresholds indicate unusual market activity worth your attention
-
-### 3. UI Layer (Dashboard)
-- **What:** Visual interface showing all data and alerts
-- **How:** Built with Streamlit for instant web-based display
-- **Features:**
-  - Live price updates
-  - Color-coded alerts (🔴 Red for warnings)
-  - Line charts showing recent price trends
-  - Auto-refresh every 60 seconds
-
-## 📦 Project Structure
+## 📁 Project Structure
 
 ```
 market-monitoring-dashboard/
-├── app.py              # Main application (all code in one file)
-├── requirements.txt    # Python dependencies
-└── README.md          # This file
+├── app.py                      # Main Streamlit application
+├── config/
+│   ├── __init__.py
+│   └── settings.py            # Centralized configuration
+├── utils/
+│   ├── __init__.py
+│   ├── data_fetch.py          # Data fetching with retry logic
+│   ├── cache.py               # SQLite caching layer
+│   └── logger.py              # Logging configuration
+├── analytics/
+│   ├── __init__.py
+│   ├── indicators.py          # Technical indicators (MA, RSI, volatility)
+│   └── alerts.py              # Alert evaluation logic
+├── visualization/
+│   ├── __init__.py
+│   └── charts.py              # Plotly chart generation
+├── data/
+│   └── cache.db               # SQLite cache (auto-created)
+├── logs/
+│   └── app.log                # Application logs (auto-created)
+├── tests/
+│   ├── test_data_fetch.py
+│   ├── test_indicators.py
+│   └── test_alerts.py
+├── requirements.txt
+├── .env.example
+├── README.md
+└── WARP.md
 ```
 
-## 🚀 How to Run the Project
+## 🚀 Getting Started
 
-### Step 1: Install Dependencies
-Open your terminal in the project directory and run:
+### Prerequisites
+- Python 3.9 or higher
+- pip (Python package manager)
 
+### Installation
+
+1. **Clone the repository**
+```bash
+git clone <your-repo-url>
+cd market-monitoring-dashboard
+```
+
+2. **Create virtual environment** (recommended)
+```bash
+python -m venv venv
+
+# On Windows
+venv\Scripts\activate
+
+# On macOS/Linux
+source venv/bin/activate
+```
+
+3. **Install dependencies**
 ```bash
 pip install -r requirements.txt
 ```
 
-This installs:
-- `streamlit` - Web dashboard framework
-- `yfinance` - Market data fetching
-- `pandas` - Data manipulation
-- `plotly` - Interactive charts
+4. **Create necessary directories**
+```bash
+mkdir -p data logs
+```
 
-### Step 2: Run the Dashboard
+5. **Configure environment variables** (optional)
+```bash
+cp .env.example .env
+# Edit .env if needed
+```
+
+### Running the Dashboard
+
 ```bash
 streamlit run app.py
 ```
 
-### Step 3: View the Dashboard
-Your browser will automatically open to `http://localhost:8501`
+The dashboard will open in your browser at `http://localhost:8501`
 
-If it doesn't open automatically, just visit that URL in your browser.
+## ⚙️ Configuration
 
-### Step 4: Monitor the Markets
-The dashboard will:
-- Show current prices and changes
-- Display alerts if thresholds are breached
-- Update automatically every 60 seconds
-- Show price trend charts
+All configuration is centralized in `config/settings.py`:
 
-## 🧩 How Each Component Works
-
-### Data Fetching (`fetch_market_data()`)
+### Monitored Instruments
 ```python
-# Fetches latest data from Yahoo Finance
-# Returns: current price, previous close, percentage change
+INSTRUMENTS = {
+    "NIFTY 50": "^NSEI",
+    "USD/INR": "INR=X"
+}
 ```
-- Uses yfinance to download recent data
-- Extracts the most recent price and yesterday's closing price
-- Calculates the percentage change
 
-### Alert Logic (`check_alert()`)
+### Alert Thresholds
 ```python
-# Simple rule-based decision making
-# If change > threshold: return alert
+THRESHOLDS = {
+    "NIFTY 50": {
+        "info": 1.0,      # 1% movement
+        "warning": 2.0,   # 2% movement
+        "critical": 3.0   # 3% movement
+    },
+    "USD/INR": {
+        "info": 0.5,
+        "warning": 1.0,
+        "critical": 1.5
+    }
+}
 ```
-- Compares percentage change against threshold
-- Returns alert status with color coding
-- Completely transparent and explainable
 
-### Dashboard (`main()`)
+### Technical Analysis Parameters
 ```python
-# Streamlit UI that brings everything together
-# Auto-refreshes and displays all information
+MA_SHORT_PERIOD = 5       # Short-term moving average
+MA_LONG_PERIOD = 20       # Long-term moving average
+RSI_PERIOD = 14           # RSI calculation period
+VOLATILITY_WINDOW = 10    # Volatility rolling window
 ```
-- Fetches data for both instruments
-- Checks alerts
-- Renders metrics, charts, and alerts
-- Uses Streamlit's auto-refresh feature
 
-## 🎓 Key Concepts Explained
+### System Settings
+```python
+REFRESH_INTERVAL = 60          # Auto-refresh interval (seconds)
+CHART_HISTORY_PERIOD = "60d"   # Historical data for charts
+RETRY_ATTEMPTS = 3             # API retry attempts
+```
 
-### Why NIFTY 50?
-India's benchmark stock market index tracking the top 50 companies. When NIFTY moves significantly, it indicates major market sentiment shifts.
+## 📊 Technical Indicators
 
-### Why USD/INR?
-The exchange rate between US Dollar and Indian Rupee. Important for international trade, investments, and economic indicators.
+### Moving Averages (MA)
+- **Short-term MA (5-day)** - Quick trend detection
+- **Long-term MA (20-day)** - Overall trend direction
+- **Trend Detection** - Bullish/Bearish/Neutral based on MA crossover
 
-### Why These Thresholds?
-- **1% for NIFTY:** Stock indices typically move 0.3-0.5% daily. 1%+ indicates heightened volatility.
-- **0.5% for USD/INR:** Currency pairs are more stable. 0.5%+ is unusual for a single day.
+### Relative Strength Index (RSI)
+- **Overbought** - RSI ≥ 70 (potential reversal down)
+- **Oversold** - RSI ≤ 30 (potential reversal up)
+- **Neutral** - RSI between 30-70
 
-### Why No Machine Learning?
-For beginners, rule-based systems are:
-- Easier to understand and debug
-- Fully transparent and explainable
-- Sufficient for threshold-based monitoring
-- No need for training data or model complexity
+### Volatility
+- **Rolling Volatility** - 10-day standard deviation of returns
+- **Volatility Ratio** - Current vs. average volatility
+- **High Volatility Alert** - Triggers when ratio > 2.0x
 
-## 🔮 Future Extensions
+## 🔔 Alert System
 
-This system can be enhanced with:
+### Alert Levels
+1. **Info (ℹ️)** - Minor movements, informational
+2. **Warning (⚠️)** - Significant movements requiring attention
+3. **Critical (🚨)** - Extreme movements requiring immediate attention
 
-1. **More Instruments**
-   - Track stocks (RELIANCE.NS, TCS.NS)
-   - Commodities (gold, oil)
-   - Crypto (BTC-USD, ETH-USD)
+### Alert Types
+- **Price Change Alerts** - Based on percentage thresholds
+- **Volatility Alerts** - Abnormally high volatility
+- **RSI Alerts** - Overbought/oversold conditions
+- **Trend Alerts** - Strong bullish/bearish trends
 
-2. **Advanced Alerts**
-   - Email/SMS notifications
-   - Multiple threshold levels (warning vs critical)
-   - Historical alert logs
+## 🗄️ Data Management
 
-3. **Better Analytics**
-   - Volatility calculations
-   - Moving averages
-   - Support/resistance levels
-   - Correlation analysis
+### Caching Strategy
+- **Automatic Caching** - All successful API calls are cached
+- **Cache Validity** - 24 hours (configurable)
+- **Fallback Mechanism** - Uses cached data when API fails
+- **SQLite Database** - Lightweight, serverless storage
 
-4. **Data Storage**
-   - SQLite database for historical tracking
-   - CSV export functionality
-   - Performance tracking over time
+### Data Sources
+- **Yahoo Finance API** - Via `yfinance` library
+- **Real-time Data** - Latest market prices and historical data
+- **Retry Logic** - Exponential backoff (2s, 4s, 8s delays)
 
-5. **Machine Learning** (Advanced)
-   - Anomaly detection using isolation forests
-   - Predictive models (with proper disclaimers!)
-   - Sentiment analysis from news
+## 📈 Chart Types
 
-6. **Multi-User Features**
-   - User preferences for instruments and thresholds
-   - Custom watchlists
-   - Shared alert configurations
+1. **Comprehensive Chart** - All-in-one view with price, RSI, and volatility
+2. **Price & Volume** - Candlestick chart with moving averages and volume
+3. **RSI Chart** - Relative Strength Index with overbought/oversold zones
+4. **Volatility Chart** - Rolling volatility over time
 
-## ⚠️ Important Disclaimers
+## 🧪 Testing
 
-- **Not Financial Advice:** This is an educational monitoring tool only
-- **No Trading:** This system does not execute trades
-- **Data Delays:** Yahoo Finance data may have 15-minute delays
-- **Use at Your Own Risk:** Always verify information before making financial decisions
+Run tests using pytest:
 
-## 🛠️ Troubleshooting
+```bash
+# Run all tests
+pytest
 
-**Problem:** `yfinance` fails to fetch data
-- **Solution:** Check internet connection; Yahoo Finance may be temporarily down
+# Run with coverage
+pytest --cov=. --cov-report=html
 
-**Problem:** Charts not showing
-- **Solution:** Ensure `plotly` is installed correctly
+# Run specific test file
+pytest tests/test_indicators.py
+```
 
-**Problem:** Dashboard not refreshing
-- **Solution:** Click the "Rerun" button in the Streamlit interface
+## 📝 Logging
 
-## 📚 Learning Resources
+Logs are stored in `logs/app.log`:
+- **File Logging** - DEBUG level (detailed logs)
+- **Console Logging** - WARNING level (errors only)
+- **Log Rotation** - Manual cleanup recommended
 
-- **Streamlit Docs:** https://docs.streamlit.io
-- **yfinance Guide:** https://pypi.org/project/yfinance/
-- **Pandas Tutorials:** https://pandas.pydata.org/docs/
+View logs:
+```bash
+tail -f logs/app.log
+```
+
+## 🐛 Troubleshooting
+
+### Common Issues
+
+**1. Data Fetch Failures**
+- Check internet connection
+- Verify Yahoo Finance is accessible
+- Check logs in `logs/app.log`
+- Dashboard will use cached data automatically
+
+**2. Cache Database Locked**
+- Close other instances of the dashboard
+- Delete `data/cache.db` and restart
+
+**3. Missing Dependencies**
+- Run `pip install -r requirements.txt` again
+- Ensure Python 3.9+ is installed
+
+**4. Streamlit Errors**
+- Clear cache: Click ☰ → Clear cache in dashboard
+- Restart the application
+
+## 🔮 Future Enhancements
+
+Potential features for future versions:
+- [ ] Email/SMS alert notifications
+- [ ] More instruments (stocks, commodities, crypto)
+- [ ] Custom alert rules builder
+- [ ] Historical alert log
+- [ ] Backtesting capabilities
+- [ ] Export reports (PDF, Excel)
+- [ ] Multi-timeframe analysis
+- [ ] AI-powered predictions
 
 ## 📄 License
 
-This is an educational project. Feel free to modify and extend it for learning purposes.
+This project is open source and available under the MIT License.
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+## 📧 Contact
+
+For questions or support, please open an issue on GitHub.
+
+## 🙏 Acknowledgments
+
+- **yfinance** - Yahoo Finance API wrapper
+- **Streamlit** - Interactive web app framework
+- **Plotly** - Interactive charting library
+- **Pandas** - Data manipulation and analysis
 
 ---
 
-**Built with ❤️ for learning financial system development**
+**Built with ❤️ for market enthusiasts and traders**
