@@ -4,9 +4,6 @@ __pycache__/
 *$py.class
 *.so
 .Python
-env/
-venv/
-ENV/
 build/
 develop-eggs/
 dist/
@@ -23,9 +20,11 @@ wheels/
 .installed.cfg
 *.egg
 
-# Virtual environments
-.venv
+# Virtual Environment
 venv/
+env/
+ENV/
+.venv
 
 # IDE
 .vscode/
@@ -33,10 +32,27 @@ venv/
 *.swp
 *.swo
 *~
-
-# OS
 .DS_Store
-Thumbs.db
+
+# Project Specific
+data/cache.db
+data/*.db
+logs/
+logs/*.log
+*.log
+
+# Environment Variables
+.env
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+*.cover
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*.ipynb
 
 # Streamlit
-.streamlit/
+.streamlit/secrets.toml

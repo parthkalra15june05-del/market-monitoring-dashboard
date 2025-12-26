@@ -1,5 +1,4 @@
-"""Configuration module for market monitoring dashboard."""
+"""Configuration package for market monitoring dashboard."""
 
-from .settings import INSTRUMENTS, THRESHOLDS, REFRESH_INTERVAL
-
-__all__ = ["INSTRUMENTS", "THRESHOLDS", "REFRESH_INTERVAL"]
+# This file can be empty or just have this docstring
+# The settings module is imported directly where needed

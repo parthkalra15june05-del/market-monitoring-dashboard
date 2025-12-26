@@ -131,9 +131,9 @@ class CacheManager:
             # Check if data is too old
             timestamp = datetime.fromisoformat(row[0])
             age = datetime.now() - timestamp
-            
+
             if age > timedelta(hours=CACHE_MAX_AGE_HOURS):
-                logger.warning(f"Cached data for {ticker} is {age.hours}h old (max: {CACHE_MAX_AGE_HOURS}h)")
+                logger.warning(f"Cached data for {ticker} is {age.total_seconds() / 3600:.1f}h old (max: {CACHE_MAX_AGE_HOURS}h)")
                 return None
             
             logger.info(f"Retrieved cached data for {ticker} from {timestamp}")
